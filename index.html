@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Xuân Của Chúng Ta - Cuộn Phim Kỷ Niệm 6 Người</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        handwriting: ['"Dancing Script"', '"Caveat"', 'cursive'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#100d0b',
+                            strip: '#181411',
+                            card: '#221c18',
+                            gold: '#e5a93c',
+                            amber: '#d97706',
+                            paper: '#f6f0e6',
+                            ink: '#29221d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .film-grain {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200vh;
+            background: transparent url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.065"/%3E%3C/svg%3E');
+            pointer-events: none;
+            z-index: 40;
+            animation: grainShift 0.55s steps(4) infinite;
+        }
+        @keyframes grainShift {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-1%, -1%); }
+            50% { transform: translate(1%, 1%); }
+            75% { transform: translate(-1%, 1%); }
+        }
+        .film-sprockets-horizontal {
+            background-image: repeating-linear-gradient(
+                to right,
+                transparent 0px,
+                transparent 14px,
+                #f6f0e6 14px,
+                #f6f0e6 32px,
+                transparent 32px,
+                transparent 48px
+            );
+            opacity: 0.28;
+        }
+        .warm-vignette {
+            background: radial-gradient(circle at center, transparent 38%, rgba(8, 6, 4, 0.9) 100%);
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 8s linear infinite;
+        }
+        .paused-spin {
+            animation-play-state: paused;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .polaroid-3d-stage {
+            perspective: 1100px;
+            transform-style: preserve-3d;
+        }
+        .polaroid-3d-card {
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, box-shadow 0.65s ease;
+            will-change: transform, opacity;
+        }
+        @keyframes polaroidShuffleOut {
+            0% {
+                transform: translate3d(0, 0, 24px) rotateZ(0deg) rotateY(0deg) scale(1);
+                z-index: 40;
+            }
+            48% {
+                transform: translate3d(78%, -14%, 55px) rotateZ(15deg) rotateY(-24deg) scale(1.03);
+                z-index: 40;
+            }
+            52% {
+                transform: translate3d(72%, -10%, -45px) rotateZ(13deg) rotateY(-18deg) scale(0.92);
+                z-index: 1;
+            }
+            100% {
+                transform: translate3d(0, 10px, -35px) rotateZ(-5deg) rotateY(0deg) scale(0.9);
+                z-index: 1;
+            }
+        }
+        .polaroid-shuffling-out {
+            animation: polaroidShuffleOut 0.68s cubic-bezier(0.34, 1.36, 0.64, 1) forwards;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-cinema-bg text-cinema-paper font-sans antialiased overflow-hidden h-screen w-screen select-none selection:bg-cinema-gold selection:text-cinema-bg">
+    <div class="film-grain"></div>
+    <div class="fixed inset-0 pointer-events-none z-10 warm-vignette"></div>
+    <audio id="bg-music" loop preload="auto"></audio>
+
+    <section id="cover-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center text-center px-6 transition-all duration-1000 ease-in-out">
+        <img id="cover-bg-img" src="" alt="Ảnh tập thể nhóm" class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-transform duration-[16000ms] ease-out">
+        <div class="absolute inset-0 bg-amber-950/35 mix-blend-multiply"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-[#100d0b]"></div>
+        <div class="absolute inset-0 warm-vignette"></div>
+        <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-cinema-gold/45 text-cinema-gold text-xs sm:text-sm tracking-widest uppercase mb-6 shadow-lg">
+                <i class="fa-solid fa-film"></i>
+                <span id="cover-year-badge">NIÊN KHÓA 2021 - 2024 • NHÓM 6 NGƯỜI BẠN</span>
+            </div>
+            <h1 id="cover-title" class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-white leading-tight drop-shadow-lg mb-4">Thanh Xuân Của Chúng Ta</h1>
+            <p id="cover-subtitle" class="font-handwriting text-3xl sm:text-4xl text-cinema-gold mb-6 drop-shadow">6 mảnh ghép rực rỡ dưới bầu trời năm ấy</p>
+            <p id="cover-desc" class="text-sm sm:text-base text-stone-200/90 max-w-xl leading-relaxed mb-10 font-light">Có những ngày nắng sân trường, những tiếng cười giòn tan không dứt và 6 con người đã cùng nhau viết nên những trang nhật ký đẹp nhất tuổi học trò.</p>
+            <button id="start-film-btn" class="group relative inline-flex items-center gap-3.5 px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 to-cinema-gold text-cinema-bg font-bold text-base sm:text-lg shadow-[0_0_35px_rgba(229,169,60,0.5)] hover:shadow-[0_0_55px_rgba(229,169,60,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                <span class="w-9 h-9 rounded-full bg-cinema-bg text-cinema-gold flex items-center justify-center group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-play ml-0.5 text-sm"></i>
+                </span>
+                <span>Bắt đầu cuộn phim</span>
+            </button>
+            <p class="mt-4 text-xs text-stone-300/80 flex items-center gap-1.5">
+                <i class="fa-solid fa-volume-high text-cinema-gold"></i>
+                <span>Bật âm thanh để cảm nhận trọn vẹn giai điệu thanh xuân</span>
+            </p>
+        </div>
+    </section>
+
+    <header id="top-cinema-bar" class="fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent opacity-0 pointer-events-none transition-opacity duration-700">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="font-mono text-xs sm:text-sm tracking-widest text-cinema-gold uppercase">KODAK 35MM • LOOP REEL</span>
+        </div>
+        <div id="current-scene-indicator" class="hidden sm:block font-mono text-xs text-stone-200 bg-white/5 border border-white/10 px-4 py-1 rounded-full backdrop-blur-sm">ĐANG CHIẾU: MỞ MÀN CUỘN PHIM</div>
+        <div class="font-mono text-xs sm:text-sm text-stone-400">VÒNG CHIẾU: <span id="scroll-percent" class="text-cinema-gold font-bold">0%</span></div>
+    </header>
+
+    <main class="relative h-screen w-screen flex items-center justify-center overflow-hidden">
+        <div id="film-viewport" class="w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing py-3">
+            <div id="film-strip" class="inline-flex flex-col bg-cinema-strip border-y-4 border-stone-800 shadow-[0_0_95px_rgba(0,0,0,0.95)] relative min-w-max">
+                <div class="w-full h-7 sm:h-8 bg-[#120f0c] border-b border-stone-800/90 flex items-center">
+                    <div class="film-sprockets-horizontal w-full h-4 sm:h-4.5"></div>
+                </div>
+                <div id="film-frames-track" class="flex items-stretch gap-5 sm:gap-7 px-6 sm:px-10 py-4 sm:py-6"></div>
+                <div class="w-full h-7 sm:h-8 bg-[#120f0c] border-t border-stone-800/90 flex items-center">
+                    <div class="film-sprockets-horizontal w-full h-4 sm:h-4.5"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="cinema-controls" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-3xl bg-[#1c1815]/90 backdrop-blur-lg border border-stone-700/80 rounded-full px-3.5 sm:px-5 py-2.5 shadow-2xl flex items-center justify-between gap-2 sm:gap-4 opacity-0 pointer-events-none transition-opacity duration-700">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button id="toggle-music-btn" title="Bật / Tắt nhạc nền" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-cinema-gold/20 border border-cinema-gold/50 text-cinema-gold flex items-center justify-center hover:bg-cinema-gold hover:text-cinema-bg transition-colors cursor-pointer">
+                <i id="music-disc-icon" class="fa-solid fa-compact-disc text-base sm:text-lg animate-spin-slow"></i>
+            </button>
+            <div class="truncate hidden sm:block">
+                <div class="text-[11px] text-cinema-gold uppercase tracking-wider font-semibold flex items-center gap-1.5">
+                    <span id="music-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="music-status-text">Đang phát nhạc</span>
+                </div>
+                <p id="music-title-display" class="text-xs text-stone-300 truncate max-w-[160px]">Giai điệu thanh xuân</p>
+            </div>
+        </div>
+        <div class="flex items-center bg-stone-900/90 border border-stone-700/70 rounded-full p-1 text-[11px] sm:text-xs">
+            <button data-speed="45" class="speed-btn px-2.5 py-1 rounded-full text-stone-400 hover:text-white transition-colors cursor-pointer">Chậm</button>
+            <button data-speed="80" class="speed-btn px-2.5 py-1 rounded-full bg-cinema-gold text-cinema-bg font-bold transition-colors cursor-pointer">Vừa</button>
+            <button data-speed="135" class="speed-btn px-2.5 py-1 rounded-full text-stone-400 hover:text-white transition-colors cursor-pointer">Nhanh</button>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="toggle-autoscroll-btn" class="px-3.5 sm:px-4 py-2 rounded-full bg-cinema-gold text-cinema-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-amber-400 transition-colors cursor-pointer">
+                <i id="autoscroll-icon" class="fa-solid fa-pause"></i>
+                <span id="autoscroll-label">Tạm dừng</span>
+            </button>
+            <button id="replay-btn" title="Về lại cảnh mở đầu" class="w-9 h-9 rounded-full bg-stone-800 text-stone-300 hover:text-white hover:bg-stone-700 flex items-center justify-center transition-colors cursor-pointer">
+                <i class="fa-solid fa-rotate-left text-xs"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="photo-modal" class="fixed inset-0 z-50 bg-black/92 backdrop-blur-md hidden items-center justify-center p-4 sm:p-8 opacity-0 transition-opacity duration-300">
+        <button id="close-modal-btn" title="Đóng" class="absolute top-5 right-5 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-cinema-gold text-white hover:text-cinema-bg flex items-center justify-center text-lg transition-colors cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button id="modal-prev-btn" title="Ảnh trước" class="hidden absolute left-3 sm:left-8 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-cinema-gold text-white hover:text-cinema-bg items-center justify-center text-lg transition-colors cursor-pointer">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="modal-next-btn" title="Ảnh tiếp theo" class="hidden absolute right-3 sm:right-8 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-cinema-gold text-white hover:text-cinema-bg items-center justify-center text-lg transition-colors cursor-pointer">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="max-w-4xl w-full flex flex-col items-center text-center">
+            <div class="relative inline-block">
+                <img id="modal-img" src="" alt="Phóng to kỷ niệm" class="max-h-[65vh] w-auto rounded-xl border-4 border-cinema-paper shadow-2xl object-contain bg-stone-900">
+                <span id="modal-counter" class="hidden absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/75 text-cinema-gold font-mono text-xs border border-cinema-gold/40">1 / 3</span>
+            </div>
+            <span id="modal-badge" class="mt-4 inline-block px-3.5 py-1 rounded-full bg-cinema-gold/20 border border-cinema-gold/40 text-cinema-gold text-xs font-semibold"></span>
+            <h3 id="modal-title" class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white"></h3>
+            <p id="modal-desc" class="mt-2 text-stone-300 text-sm sm:text-base max-w-2xl leading-relaxed italic"></p>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            MUSIC_URL: "(speed up) For ya – Tưởng Tiểu Ni (For ya – 蒋小呢) _ Nhạc speed up trung siêu cute 33 - RYZUS.mp3",
+            musicTitle: "Giai Điệu Thanh Xuân - Kỷ Niệm Trường Cũ",
+            cover: {
+                image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1920&q=80",
+                yearBadge: " • NHÓM 6 NGƯỜI BẠN",
+                title: "Thanh Xuân Của Chúng Ta",
+                subtitle: "6 mảnh ghép rực rỡ dưới bầu trời năm ấy",
+                intro: "Có những ngày nắng sân trường, những tiếng cười giòn tan không dứt và 6 con người đã cùng nhau viết nên những trang nhật ký đẹp nhất tuổi học trò."
+            },
+            members: [
+                {
+                    name: "LÊ ANH QUÂN",
+                    nickname: "KEN",
+                    photo: "1787386691402_6143990505279911756_g6568474495687564584_434f155af95c03ee040c98929d9b611f.jpg",
+                    quote: "Con ốc sên của nhóm, cây hài của 6 đứa"
+                },
+                {
+                    name: "TRẦN LAN ANH",
+                    nickname: "TÉT",
+                    photo: "1787387257983_6143990505279911756_g6568474495687564584_a66d54579d7b4a42353e19e49ec24629.jpg",
+                    quote: "Người chuyên ra kèo cho nhóm nhưng lúc nào cũng là dự án ma"
+                },
+                {
+                    name: "NGUYỄN TIẾN ĐỨC",
+                    nickname: "BI",
+                    photo: "1796654990260_481331640275421601_480919489076382627_30af8f0fb08df2b5232ffa69ccfa5b04.jpg",
+                    quote: "Người out meta của nhóm."
+                },
+                {
+                    name: "TRƯƠNG THĂNG LONG",
+                    nickname: "TÔM",
+                    photo: "64bee469-9310-4f84-9233-c7811a04c4b8.jpg",
+                    quote: "."
+                },
+                {
+                    name: "LÊ THỊ HOÀI VY",
+                    nickname: "NHÍM",
+                    photo: "0df3aa69-fc6e-4e12-ae67-71663b7cee4c.jpg",
+                    quote: "Mảnh ghép dịu dàng luôn lắng nghe và giữ lửa cho cả nhóm."
+                },
+                {
+                    name: "NGUYỄN THỊ CẨM TÚ",
+                    nickname: "TÉP",
+                    photo: "1796656076444_481331640275421601_480919489076382627_f7e56fa224bea86be17caa9aab2691c2.jpg",
+                    quote: "Chuyên gia bùm kèo nhưng hễ xuất hiện là vui hết nấc."
+                }
+            ],
+            timeline: [
+                {
+                    date: "Ngày 14 / 08 / 2026",
+                    title: "Hoạt động đầu tiên của nhóm và cũng là quá trình tạo nên grl",
+                    photos: [
+                        "1796657222618_481331640275421601_480919489076382627_d68cc0d84c15cca3093280880cf6ea50.jpg",
+                        "1796714680352_481331640275421601_480919489076382627_8977bed2b355fbd65e9faa316ee3f1fb.jpg",
+                        "1796657221974_481331640275421601_480919489076382627_b27c77b94311ba48e1690eed988ce527.jpg",
+                        "1796657452607_481331640275421601_480919489076382627_686c6cba41143066206a83c0a893ae49.jpg",
+                        "1796656728194_481331640275421601_480919489076382627_b3d5365cdb7a437a3fbf5ba3545ef8c5.jpg"
+                    ],
+                    description: "."
+                },
+                {
+                    date: "Ngày 17 / 08 / 2026",
+                    title: "Ngày tựu trường",
+                    photos: [
+                        "1796656728364_481331640275421601_480919489076382627_f38f44b2caefab494a320e3cb40a4eae.jpg",
+                        "1796657817784_481331640275421601_480919489076382627_89a5737cdcb6010e54366a9b9dc04a3c.jpg",
+                        "1796657412928_481331640275421601_480919489076382627_b7f9fb901f8b47518f664b922b2d7908.jpg",
+                        "1789994210491_481331640275421601_480919489076382627_dbf8b8a5fd1cef6fca7d82fcb3c862d7.jpg"
+                    ],
+                    description: "Sáu đứa còn bỡ ngỡ đứng cạnh nhau chụp tấm hình đầu tiên ở góc sân trường, chẳng ngờ sau này lại thân đến thế."
+                },
+                {
+                    date: "Ngày 22 / 08 / 2026",
+                    title: "Đi Date tập thể",
+                    photos: [
+                        "1796658928318_481331640275421601_480919489076382627_30f8d606d120092c89962357ec313883.jpg",
+                        "1796658809204_481331640275421601_480919489076382627_5b95185c5ca897bf10cd166b739f2726.jpg",
+                        "1789994208622_481331640275421601_480919489076382627_61d134d337df8388fbac331c0e617daa.jpg",
+                        "1787378704369_4584309827964354705_g6568474495687564584_da300e5fc03dc3b591161a970965d39d.jpg"
+                    ],
+                    description: "Dù mệt nhoài nhưng nụ cười của cả 6 đứa vẫn sáng bừng cả góc phố."
+                },
+                {
+                    date: "Ngày 23 / 08 / 2026",
+                    title: "Photobooth 7 thành viên",
+                    photos: [
+                        "1796656650862_481331640275421601_480919489076382627_7b7068ab635378df845af13f3a3e0e31.jpg",
+                        "1796658994630_481331640275421601_480919489076382627_e441f130b164abdde312965cf76bb972.jpg",
+                        "1789994207730_481331640275421601_480919489076382627_89d5477e14c39a3ec6e5703b90e83bb7.jpg"
+                    ],
+                    description: "Tám chuyện xuyên thời gian và lưu giữ những biểu cảm có một không hai."
+                },
+                {
+                    date: "Ngày 24 / 09 / 2026",
+                    title: "Photobooth nhưng chỉ còn lại 6 thành viên",
+                    photos: [
+                        "1796658847169_481331640275421601_480919489076382627_1693443db5023dbdae6758d9de81a124.jpg",
+                        "1796656727524_481331640275421601_480919489076382627_32a6a4469b6107edd36bbd37cda3d922.jpg",
+                        "1790944043107_481331640275421601_480919489076382627_48724c58210d53e2f85ad24156403602.jpg"
+                    ],
+                    description: "Dù thiếu một mảnh ghép nhưng 6 đứa vẫn luôn rạng rỡ bên nhau, tiếp tục hành trình thanh xuân."
+                }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const audioEl = document.getElementById('bg-music');
+            const coverScreen = document.getElementById('cover-screen');
+            const startFilmBtn = document.getElementById('start-film-btn');
+            const topCinemaBar = document.getElementById('top-cinema-bar');
+            const cinemaControls = document.getElementById('cinema-controls');
+            const filmViewport = document.getElementById('film-viewport');
+            const filmFramesTrack = document.getElementById('film-frames-track');
+            const currentSceneIndicator = document.getElementById('current-scene-indicator');
+            const scrollPercentText = document.getElementById('scroll-percent');
+
+            const toggleMusicBtn = document.getElementById('toggle-music-btn');
+            const musicDiscIcon = document.getElementById('music-disc-icon');
+            const musicStatusDot = document.getElementById('music-status-dot');
+            const musicStatusText = document.getElementById('music-status-text');
+            const toggleAutoScrollBtn = document.getElementById('toggle-autoscroll-btn');
+            const autoScrollIcon = document.getElementById('autoscroll-icon');
+            const autoScrollLabel = document.getElementById('autoscroll-label');
+            const replayBtn = document.getElementById('replay-btn');
+            const speedButtons = document.querySelectorAll('.speed-btn');
+
+            const photoModal = document.getElementById('photo-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalCounter = document.getElementById('modal-counter');
+            const modalBadge = document.getElementById('modal-badge');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalPrevBtn = document.getElementById('modal-prev-btn');
+            const modalNextBtn = document.getElementById('modal-next-btn');
+
+            let isAutoScrolling = false;
+            let autoScrollAnimationId = null;
+            let scrollSpeed = 80;
+            let wasScrollingBeforeModal = false;
+            let singleLoopWidth = 0;
+
+            const polaroidStates = {};
+            let currentModalPhotos = [];
+            let currentModalIndex = 0;
+
+            const FALLBACK_IMG = "https://placehold.co/800x600/2c2520/e5a93c?text=Ky+Niem+Thanh+Xuan";
+
+            function normalizePath(path) {
+                return String(path || '').replace(/\\/g, '/');
+            }
+
+            function getStackTransformStyle(offset) {
+                if (offset === 0) {
+                    return {
+                        transform: 'translate3d(0px, 0px, 24px) rotateZ(0deg) scale(1)',
+                        zIndex: 30,
+                        opacity: 1,
+                        filter: 'brightness(1)'
+                    };
+                }
+                const cappedOffset = Math.min(offset, 3);
+                const direction = offset % 2 === 1 ? 1 : -1;
+                const translateX = direction * (10 + cappedOffset * 4);
+                const translateY = cappedOffset * 6;
+                const translateZ = -cappedOffset * 22;
+                const rotateZ = direction * (3.5 + cappedOffset * 2);
+                const scale = Math.max(0.86, 1 - cappedOffset * 0.045);
+
+                return {
+                    transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateZ(${rotateZ}deg) scale(${scale})`,
+                    zIndex: 30 - offset,
+                    opacity: offset > 3 ? 0 : Math.max(0.65, 1 - cappedOffset * 0.12),
+                    filter: `brightness(${Math.max(0.75, 1 - cappedOffset * 0.08)})`
+                };
+            }
+
+            function generateSingleReelHTML(loopIdx) {
+                let html = '';
+
+                html += `
+                    <article ${loopIdx === 1 ? 'id="loop-clone-start"' : ''} data-scene="MỞ MÀN CUỘN PHIM" class="w-[82vw] sm:w-[430px] shrink-0 bg-cinema-card border-2 border-cinema-gold/40 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+                        <div class="flex items-center justify-between border-b border-stone-700 pb-3 font-mono text-xs text-cinema-gold">
+                            <span>SCENE 00 • INTRO</span>
+                            <span>6 SOULMATES</span>
+                        </div>
+                        <div class="my-auto py-6 text-center">
+                            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-cinema-gold/15 border border-cinema-gold/40 flex items-center justify-center text-cinema-gold text-3xl">
+                                <i class="fa-solid fa-clapperboard"></i>
+                            </div>
+                            <p class="font-mono text-xs tracking-widest text-cinema-gold uppercase mb-2">HÀNH TRÌNH KỶ NIỆM</p>
+                            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-snug mb-4">${CONFIG.cover.title}</h2>
+                            <p class="font-handwriting text-2xl sm:text-3xl text-cinema-gold mb-4">${CONFIG.cover.subtitle}</p>
+                            <p class="text-stone-400 text-xs sm:text-sm leading-relaxed">Thước phim đang chầm chậm lăn bánh: bắt đầu từ chân dung 6 thành viên đến những khoảnh khắc Polaroid đáng nhớ nhất...</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-mono text-stone-400 pt-3 border-t border-stone-800">
+                            <span><i class="fa-solid fa-infinity text-cinema-gold mr-1.5"></i>CUỘN PHIM VÒNG LẶP LIÊN TỤC</span>
+                            <span>35MM FILM</span>
+                        </div>
+                    </article>
+                `;
+
+                const totalMembers = String(CONFIG.members.length).padStart(2, '0');
+                CONFIG.members.forEach((member, idx) => {
+                    const memberNum = String(idx + 1).padStart(2, '0');
+                    const cleanPhoto = normalizePath(member.photo);
+                    html += `
+                        <article data-scene="THÀNH VIÊN ${memberNum}/${totalMembers}: ${member.name.toUpperCase()}" class="w-[82vw] sm:w-[370px] shrink-0 bg-cinema-card border border-stone-700/80 hover:border-cinema-gold/60 rounded-2xl p-5 flex flex-col justify-between shadow-2xl transition-colors">
+                            <div class="flex items-center justify-between font-mono text-xs text-cinema-gold/90 mb-3 pb-2 border-b border-stone-800">
+                                <span>FRAME #${memberNum}A</span>
+                                <span class="px-2.5 py-0.5 rounded bg-cinema-gold/15 border border-cinema-gold/30 font-bold">MEMBER ${memberNum} / ${totalMembers}</span>
+                            </div>
+                            <div data-member-idx="${idx}" class="member-zoom-trigger group relative aspect-[4/4] sm:aspect-[4/4.15] w-full rounded-xl overflow-hidden bg-stone-900 border-4 border-cinema-paper/90 shadow-lg cursor-zoom-in mb-4">
+                                <img src="${cleanPhoto}" alt="${member.name}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 pointer-events-none">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-3 pointer-events-none">
+                                    <span class="text-xs text-white bg-black/80 px-3.5 py-1.5 rounded-full backdrop-blur-sm border border-white/15">
+                                        <i class="fa-solid fa-magnifying-glass-plus mr-1 text-cinema-gold"></i> Phóng to ảnh
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-center flex-1 flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cinema-gold/15 border border-cinema-gold/40 text-cinema-gold text-xs font-semibold mb-2">
+                                        <i class="fa-solid fa-star text-[10px]"></i>
+                                        <span>${member.nickname}</span>
+                                    </span>
+                                    <h3 class="font-serif text-2xl font-bold text-white mb-2">${member.name}</h3>
+                                </div>
+                                <p class="text-stone-300 text-xs sm:text-sm leading-relaxed italic bg-black/30 rounded-xl p-3 border border-stone-800/80">"${member.quote}"</p>
+                            </div>
+                        </article>
+                    `;
+                });
+
+                html += `
+                    <article data-scene="DÒNG THỜI GIAN SỰ KIỆN NHÓM" class="w-[75vw] sm:w-[340px] shrink-0 bg-gradient-to-b from-[#251e18] to-[#171310] border-2 border-dashed border-cinema-gold/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-2xl">
+                        <span class="px-3 py-1 rounded-full bg-cinema-gold/20 text-cinema-gold font-mono text-xs tracking-widest mb-4">SCENE 02 • TIMELINE</span>
+                        <i class="fa-solid fa-images text-4xl text-cinema-gold mb-4"></i>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-3">Dòng Thời Gian Của Cả Nhóm</h3>
+                        <p class="text-stone-300 text-xs sm:text-sm leading-relaxed mb-4">Mỗi khoảnh khắc là một xấp ảnh Polaroid kỷ niệm. Hãy chạm vào xấp ảnh để lật từng tấm ra phía sau nhé!</p>
+                        <div class="text-cinema-gold text-xs font-mono flex items-center gap-2">
+                            <span>TIẾP THEO</span>
+                            <i class="fa-solid fa-angles-right"></i>
+                        </div>
+                    </article>
+                `;
+
+                CONFIG.timeline.forEach((event, eventIdx) => {
+                    const eventNum = String(eventIdx + 1).padStart(2, '0');
+                    const stackKey = `${loopIdx}-${eventIdx}`;
+                    const photos = Array.isArray(event.photos) && event.photos.length > 0
+                        ? event.photos.map(normalizePath)
+                        : [FALLBACK_IMG];
+                    
+                    polaroidStates[stackKey] = {
+                        currentIndex: 0,
+                        isAnimating: false
+                    };
+
+                    let polaroidCardsHTML = '';
+                    photos.forEach((photoUrl, photoIdx) => {
+                        const styleObj = getStackTransformStyle(photoIdx);
+                        polaroidCardsHTML += `
+                            <div data-photo-idx="${photoIdx}"
+                                 style="transform: ${styleObj.transform}; z-index: ${styleObj.zIndex}; opacity: ${styleObj.opacity}; filter: ${styleObj.filter};"
+                                 class="polaroid-3d-card absolute inset-0 bg-[#fdfbf7] p-2.5 pb-7 sm:p-3 sm:pb-8 rounded-lg shadow-[0_14px_30px_rgba(0,0,0,0.45)] border border-stone-300/90 flex flex-col">
+                                <div class="w-full h-full overflow-hidden rounded bg-stone-900 relative">
+                                    <img src="${photoUrl}" alt="${event.title} - Ảnh ${photoIdx + 1}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover pointer-events-none">
+                                </div>
+                                <div class="absolute bottom-1.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-stone-500">
+                                    <span>KODAK PORTRA 400</span>
+                                    <span>#${photoIdx + 1}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    let dotsHTML = '';
+                    if (photos.length > 1) {
+                        photos.forEach((_, dotIdx) => {
+                            const activeClass = dotIdx === 0 ? 'w-5 bg-amber-700' : 'w-2 bg-stone-400/70';
+                            dotsHTML += `<span data-dot-idx="${dotIdx}" class="polaroid-dot h-2 rounded-full transition-all duration-300 ${activeClass}"></span>`;
+                        });
+                    }
+
+                    html += `
+                        <article data-scene="SỰ KIỆN ${eventNum}: ${event.title.toUpperCase()}" class="w-[88vw] sm:w-[480px] shrink-0 bg-cinema-paper text-cinema-ink rounded-2xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex flex-col justify-between">
+                            <div class="flex items-center justify-between font-mono text-xs text-stone-600 mb-3 pb-2 border-b border-stone-300">
+                                <span class="font-bold text-amber-800"><i class="fa-regular fa-calendar-check mr-1.5"></i>${event.date}</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="stack-counter-${stackKey}" class="px-2 py-0.5 rounded bg-amber-900/10 text-amber-900 font-bold">1 / ${photos.length}</span>
+                                    <button data-loop-idx="${loopIdx}" data-event-idx="${eventIdx}" title="Phóng to toàn màn hình" class="event-zoom-btn px-2.5 py-1 rounded-md bg-cinema-ink text-cinema-paper hover:bg-amber-800 transition-colors flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-expand text-[10px]"></i>
+                                        <span>Phóng to</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="px-4 sm:px-6 pt-1 pb-2">
+                                <div id="polaroid-stack-${stackKey}"
+                                     data-loop-idx="${loopIdx}"
+                                     data-event-idx="${eventIdx}"
+                                     title="${photos.length > 1 ? 'Chạm vào ảnh để lướt sang ảnh tiếp theo' : 'Khoảnh khắc kỷ niệm'}"
+                                     class="polaroid-3d-stage relative aspect-[16/11] w-full mx-auto ${photos.length > 1 ? 'cursor-pointer' : ''}">
+                                    ${polaroidCardsHTML}
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between px-3 mt-1 mb-2 min-h-[18px]">
+                                <div id="polaroid-dots-${stackKey}" class="flex items-center gap-1.5">${dotsHTML}</div>
+                                ${photos.length > 1 ? `<span class="text-[11px] text-amber-800/90 font-medium flex items-center gap-1"><i class="fa-solid fa-hand-pointer"></i> Chạm ảnh để lật tiếp</span>` : ''}
+                            </div>
+                            <div class="text-center px-2 pt-1 border-t border-stone-300/70">
+                                <h4 class="font-handwriting text-3xl sm:text-4xl font-bold text-cinema-ink mb-1">${event.title}</h4>
+                                <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">${event.description}</p>
+                            </div>
+                        </article>
+                    `;
+                });
+
+                return html;
+            }
+
+            function buildHorizontalFilmStrip() {
+                audioEl.src = CONFIG.MUSIC_URL;
+                document.getElementById('music-title-display').textContent = CONFIG.musicTitle;
+
+                const coverImg = document.getElementById('cover-bg-img');
+                coverImg.src = normalizePath(CONFIG.cover.image);
+                coverImg.onerror = () => { coverImg.src = FALLBACK_IMG; };
+
+                document.getElementById('cover-year-badge').textContent = CONFIG.cover.yearBadge;
+                document.getElementById('cover-title').textContent = CONFIG.cover.title;
+                document.getElementById('cover-subtitle').textContent = CONFIG.cover.subtitle;
+                document.getElementById('cover-desc').textContent = CONFIG.cover.intro;
+
+                filmFramesTrack.innerHTML = generateSingleReelHTML(0) + generateSingleReelHTML(1);
+                recalculateLoopWidth();
+            }
+
+            function recalculateLoopWidth() {
+                const firstCard = filmFramesTrack.firstElementChild;
+                const cloneStartCard = document.getElementById('loop-clone-start');
+                if (firstCard && cloneStartCard) {
+                    singleLoopWidth = cloneStartCard.offsetLeft - firstCard.offsetLeft;
+                }
+            }
+
+            window.addEventListener('resize', recalculateLoopWidth);
+
+            function shufflePolaroidStack(loopIdx, eventIdx) {
+                const event = CONFIG.timeline[eventIdx];
+                if (!event || !event.photos || event.photos.length <= 1) return;
+
+                const stackKey = `${loopIdx}-${eventIdx}`;
+                const state = polaroidStates[stackKey];
+                if (!state || state.isAnimating) return;
+
+                const stackContainer = document.getElementById(`polaroid-stack-${stackKey}`);
+                if (!stackContainer) return;
+
+                const cards = Array.from(stackContainer.querySelectorAll('.polaroid-3d-card'));
+                const total = cards.length;
+                const currentTopIdx = state.currentIndex;
+                const nextTopIdx = (currentTopIdx + 1) % total;
+
+                state.isAnimating = true;
+
+                const topCard = cards[currentTopIdx];
+                topCard.classList.add('polaroid-shuffling-out');
+
+                cards.forEach((card, idx) => {
+                    if (idx === currentTopIdx) return;
+                    const newOffset = (idx - nextTopIdx + total) % total;
+                    const styleObj = getStackTransformStyle(newOffset);
+                    card.style.transform = styleObj.transform;
+                    card.style.zIndex = styleObj.zIndex;
+                    card.style.opacity = styleObj.opacity;
+                    card.style.filter = styleObj.filter;
+                });
+
+                state.currentIndex = nextTopIdx;
+                const counterEl = document.getElementById(`stack-counter-${stackKey}`);
+                if (counterEl) {
+                    counterEl.textContent = `${nextTopIdx + 1} / ${total}`;
+                }
+
+                const dotsContainer = document.getElementById(`polaroid-dots-${stackKey}`);
+                if (dotsContainer) {
+                    const dots = dotsContainer.querySelectorAll('.polaroid-dot');
+                    dots.forEach((dot, dIdx) => {
+                        if (dIdx === nextTopIdx) {
+                            dot.className = 'polaroid-dot h-2 rounded-full transition-all duration-300 w-5 bg-amber-700';
+                        } else {
+                            dot.className = 'polaroid-dot h-2 rounded-full transition-all duration-300 w-2 bg-stone-400/70';
+                        }
+                    });
+                }
+
+                setTimeout(() => {
+                    topCard.classList.remove('polaroid-shuffling-out');
+                    const backOffset = total - 1;
+                    const backStyle = getStackTransformStyle(backOffset);
+                    topCard.style.transform = backStyle.transform;
+                    topCard.style.zIndex = backStyle.zIndex;
+                    topCard.style.opacity = backStyle.opacity;
+                    topCard.style.filter = backStyle.filter;
+                    state.isAnimating = false;
+                }, 680);
+            }
+
+            function updateMusicUI(playing) {
+                if (playing) {
+                    musicDiscIcon.classList.remove('paused-spin');
+                    musicStatusDot.classList.replace('bg-stone-500', 'bg-emerald-400');
+                    musicStatusDot.classList.add('animate-pulse');
+                    musicStatusText.textContent = 'Đang phát nhạc';
+                } else {
+                    musicDiscIcon.classList.add('paused-spin');
+                    musicStatusDot.classList.replace('bg-emerald-400', 'bg-stone-500');
+                    musicStatusDot.classList.remove('animate-pulse');
+                    musicStatusText.textContent = 'Nhạc tạm dừng';
+                }
+            }
+
+            function playMusic() {
+                audioEl.play().then(() => {
+                    updateMusicUI(true);
+                }).catch(() => {
+                    updateMusicUI(false);
+                });
+            }
+
+            function toggleMusic() {
+                if (audioEl.paused) {
+                    playMusic();
+                } else {
+                    audioEl.pause();
+                    updateMusicUI(false);
+                }
+            }
+
+            function startAutoScroll() {
+                if (isAutoScrolling) return;
+                recalculateLoopWidth();
+                isAutoScrolling = true;
+                autoScrollIcon.className = 'fa-solid fa-pause';
+                autoScrollLabel.textContent = 'Tạm dừng';
+
+                let lastTimestamp = null;
+
+                function step(timestamp) {
+                    if (!isAutoScrolling) return;
+                    if (lastTimestamp !== null) {
+                        const delta = (timestamp - lastTimestamp) / 1000;
+                        filmViewport.scrollLeft += scrollSpeed * delta;
+
+                        if (singleLoopWidth > 0 && filmViewport.scrollLeft >= singleLoopWidth) {
+                            filmViewport.scrollLeft -= singleLoopWidth;
+                        }
+                    }
+                    lastTimestamp = timestamp;
+                    autoScrollAnimationId = requestAnimationFrame(step);
+                }
+
+                autoScrollAnimationId = requestAnimationFrame(step);
+            }
+
+            function stopAutoScroll() {
+                isAutoScrolling = false;
+                if (autoScrollAnimationId) {
+                    cancelAnimationFrame(autoScrollAnimationId);
+                    autoScrollAnimationId = null;
+                }
+                autoScrollIcon.className = 'fa-solid fa-play';
+                autoScrollLabel.textContent = 'Chạy tiếp';
+            }
+
+            startFilmBtn.addEventListener('click', () => {
+                recalculateLoopWidth();
+                filmViewport.scrollLeft = 0;
+                playMusic();
+
+                coverScreen.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+                topCinemaBar.classList.remove('opacity-0', 'pointer-events-none');
+                cinemaControls.classList.remove('opacity-0', 'pointer-events-none');
+
+                setTimeout(() => {
+                    coverScreen.style.display = 'none';
+                    startAutoScroll();
+                }, 800);
+            });
+
+            toggleMusicBtn.addEventListener('click', toggleMusic);
+
+            toggleAutoScrollBtn.addEventListener('click', () => {
+                if (isAutoScrolling) {
+                    stopAutoScroll();
+                } else {
+                    startAutoScroll();
+                }
+            });
+
+            speedButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    scrollSpeed = Number(btn.dataset.speed);
+                    speedButtons.forEach(b => {
+                        b.className = 'speed-btn px-2.5 py-1 rounded-full text-stone-400 hover:text-white transition-colors cursor-pointer';
+                    });
+                    btn.className = 'speed-btn px-2.5 py-1 rounded-full bg-cinema-gold text-cinema-bg font-bold transition-colors cursor-pointer';
+                });
+            });
+
+            function replayFromStart() {
+                stopAutoScroll();
+                filmViewport.scrollTo({ left: 0, behavior: 'smooth' });
+                setTimeout(() => {
+                    if (audioEl.paused) playMusic();
+                    startAutoScroll();
+                }, 700);
+            }
+
+            replayBtn.addEventListener('click', replayFromStart);
+
+            let isDragging = false;
+            let startX = 0;
+            let scrollStart = 0;
+            let hasDraggedMoved = false;
+
+            filmViewport.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                isDragging = true;
+                hasDraggedMoved = false;
+                startX = e.pageX - filmViewport.offsetLeft;
+                scrollStart = filmViewport.scrollLeft;
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            filmViewport.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const x = e.pageX - filmViewport.offsetLeft;
+                const diff = x - startX;
+                if (Math.abs(diff) > 6) {
+                    hasDraggedMoved = true;
+                    stopAutoScroll();
+                    e.preventDefault();
+                    filmViewport.scrollLeft = scrollStart - diff * 1.35;
+                }
+            });
+
+            filmFramesTrack.addEventListener('click', (e) => {
+                if (hasDraggedMoved) {
+                    hasDraggedMoved = false;
+                    return;
+                }
+
+                const memberTrigger = e.target.closest('.member-zoom-trigger');
+                if (memberTrigger) {
+                    const memberIdx = Number(memberTrigger.dataset.memberIdx);
+                    const member = CONFIG.members[memberIdx];
+                    if (member) {
+                        openModalWithGallery(
+                            [normalizePath(member.photo)],
+                            0,
+                            member.nickname,
+                            member.name,
+                            member.quote
+                        );
+                    }
+                    return;
+                }
+
+                const eventZoomBtn = e.target.closest('.event-zoom-btn');
+                if (eventZoomBtn) {
+                    const loopIdx = Number(eventZoomBtn.dataset.loopIdx);
+                    const eventIdx = Number(eventZoomBtn.dataset.eventIdx);
+                    const event = CONFIG.timeline[eventIdx];
+                    if (event) {
+                        const stackKey = `${loopIdx}-${eventIdx}`;
+                        const startIdx = polaroidStates[stackKey] ? polaroidStates[stackKey].currentIndex : 0;
+                        openModalWithGallery(
+                            event.photos.map(normalizePath),
+                            startIdx,
+                            event.date,
+                            event.title,
+                            event.description
+                        );
+                    }
+                    return;
+                }
+
+                const polaroidStage = e.target.closest('.polaroid-3d-stage');
+                if (polaroidStage) {
+                    const loopIdx = Number(polaroidStage.dataset.loopIdx);
+                    const eventIdx = Number(polaroidStage.dataset.eventIdx);
+                    shufflePolaroidStack(loopIdx, eventIdx);
+                }
+            });
+
+            filmViewport.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.preventDefault();
+                    stopAutoScroll();
+                    filmViewport.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+
+            filmViewport.addEventListener('touchstart', (e) => {
+                if (!e.target.closest('.polaroid-3d-stage') && !e.target.closest('.member-zoom-trigger')) {
+                    stopAutoScroll();
+                }
+            }, { passive: true });
+
+            filmViewport.addEventListener('scroll', () => {
+                if (singleLoopWidth > 0) {
+                    if (!isAutoScrolling && filmViewport.scrollLeft >= singleLoopWidth) {
+                        filmViewport.scrollLeft -= singleLoopWidth;
+                    }
+                    const loopProgress = (filmViewport.scrollLeft % singleLoopWidth) / singleLoopWidth;
+                    const pct = Math.min(100, Math.max(0, Math.round(loopProgress * 100)));
+                    scrollPercentText.textContent = `${pct}%`;
+                }
+
+                const centerX = window.innerWidth / 2;
+                const cards = filmFramesTrack.querySelectorAll('article');
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    if (rect.left <= centerX && rect.right >= centerX) {
+                        const sceneName = card.getAttribute('data-scene');
+                        if (sceneName) {
+                            currentSceneIndicator.textContent = `ĐANG CHIẾU: ${sceneName}`;
+                        }
+                        break;
+                    }
+                }
+            }, { passive: true });
+
+            function updateModalGalleryView() {
+                if (!currentModalPhotos.length) return;
+                modalImg.src = currentModalPhotos[currentModalIndex];
+                modalImg.onerror = () => { modalImg.src = FALLBACK_IMG; };
+
+                if (currentModalPhotos.length > 1) {
+                    modalCounter.textContent = `${currentModalIndex + 1} / ${currentModalPhotos.length}`;
+                    modalCounter.classList.remove('hidden');
+                    modalPrevBtn.classList.remove('hidden');
+                    modalPrevBtn.classList.add('flex');
+                    modalNextBtn.classList.remove('hidden');
+                    modalNextBtn.classList.add('flex');
+                } else {
+                    modalCounter.classList.add('hidden');
+                    modalPrevBtn.classList.add('hidden');
+                    modalPrevBtn.classList.remove('flex');
+                    modalNextBtn.classList.add('hidden');
+                    modalNextBtn.classList.remove('flex');
+                }
+            }
+
+            function openModalWithGallery(photos, startIndex, badge, title, desc) {
+                wasScrollingBeforeModal = isAutoScrolling;
+                stopAutoScroll();
+
+                currentModalPhotos = photos;
+                currentModalIndex = startIndex;
+
+                modalBadge.textContent = badge;
+                modalTitle.textContent = title;
+                modalDesc.textContent = `"${desc}"`;
+                updateModalGalleryView();
+
+                photoModal.classList.remove('hidden');
+                photoModal.classList.add('flex');
+                setTimeout(() => photoModal.classList.remove('opacity-0'), 10);
+            }
+
+            modalPrevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (currentModalPhotos.length <= 1) return;
+                currentModalIndex = (currentModalIndex - 1 + currentModalPhotos.length) % currentModalPhotos.length;
+                updateModalGalleryView();
+            });
+
+            modalNextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (currentModalPhotos.length <= 1) return;
+                currentModalIndex = (currentModalIndex + 1) % currentModalPhotos.length;
+                updateModalGalleryView();
+            });
+
+            function closeLightbox() {
+                photoModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    photoModal.classList.add('hidden');
+                    photoModal.classList.remove('flex');
+                    if (wasScrollingBeforeModal) {
+                        startAutoScroll();
+                    }
+                }, 300);
+            }
+
+            closeModalBtn.addEventListener('click', closeLightbox);
+            photoModal.addEventListener('click', (e) => {
+                if (e.target === photoModal) closeLightbox();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (photoModal.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft' && currentModalPhotos.length > 1) {
+                    currentModalIndex = (currentModalIndex - 1 + currentModalPhotos.length) % currentModalPhotos.length;
+                    updateModalGalleryView();
+                }
+                if (e.key === 'ArrowRight' && currentModalPhotos.length > 1) {
+                    currentModalIndex = (currentModalIndex + 1) % currentModalPhotos.length;
+                    updateModalGalleryView();
+                }
+            });
+
+            buildHorizontalFilmStrip();
+        });
+    </script>
+</body>
+</html>
